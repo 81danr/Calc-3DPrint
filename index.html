@@ -20,5 +20,28 @@ const fmt=new Intl.NumberFormat('pt-PT',{style:'currency',currency:'EUR'});const
 function render(){el('nome').textContent=data.name||'Orçamento';el('lines').replaceChildren();const ok=form.checkValidity();const r=ok?calculate(data):null;el('total').textContent=el('mini').textContent=r?fmt.format(r.total):'—';el('unit').textContent=r?r.count+' '+(r.count===1?'peça':'peças')+' · '+fmt.format(r.total/r.count)+' por peça':'Verifica os campos assinalados.';if(r)for(const [name,value] of r.rows){const line=document.createElement('div');line.className='row';for(const t of [name,fmt.format(value)]){const s=document.createElement('span');s.textContent=t;line.append(s)}el('lines').append(line)}}
 form.oninput=e=>{const i=e.target;data[i.name]=i.type==='number'?i.valueAsNumber:i.value;render();if(form.checkValidity())try{localStorage.setItem(key,JSON.stringify(data))}catch{el('storage').textContent='Este navegador não permite guardar os valores.'}};
 form.onsubmit=e=>e.preventDefault();render();
-if('serviceWorker' in navigator && window.isSecureContext){navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>el('offline').textContent='Pronta para usar sem Internet neste navegador.').catch(()=>el('offline').textContent='Não foi possível preparar o modo offline. Volta a abrir a app com ligação.')}else el('offline').textContent='O modo instalável requer a abertura do endereço HTTPS da app.';
+async function prepareOffline() {
+  const status = el('offline');
+  if (!('serviceWorker' in navigator) || !window.isSecureContext) {
+    status.textContent = 'Abre o endereço HTTPS da app para preparar o modo offline.';
+    return;
+  }
+  try {
+    if (!navigator.serviceWorker.controller) {
+      const registration = await navigator.serviceWorker.getRegistration();
+      if (!registration) {
+        if (!navigator.onLine) {
+          status.textContent = 'Abre a app uma vez com ligação para preparar o modo offline.';
+          return;
+        }
+        await navigator.serviceWorker.register('./sw.js');
+      }
+    }
+    await navigator.serviceWorker.ready;
+    status.textContent = 'Pronta para usar sem Internet neste navegador.';
+  } catch {
+    status.textContent = 'Não foi possível preparar o modo offline. Volta a abrir a app com ligação.';
+  }
+}
+prepareOffline();
 </script></body></html>
