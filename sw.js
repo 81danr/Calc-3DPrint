@@ -1,6 +1,6 @@
 const scope = self.registration.scope;
 const prefix = 'kartifex-impressao:' + scope + ':';
-const cacheName = prefix + 'v2';
+const cacheName = prefix + 'v3-profiles';
 const files = ['index.html', 'app.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 const absolute = file => new URL(file, scope).href;
 
